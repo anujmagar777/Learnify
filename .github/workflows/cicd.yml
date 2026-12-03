@@ -41,7 +41,7 @@ jobs:
   cd:
     name: CD
     needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cicd-deployment'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cicd-deployment')
     runs-on: ubuntu-latest
     environment: production
     concurrency:
@@ -72,3 +72,16 @@ jobs:
             ${{ vars.DOCKERHUB_USERNAME }}/learnify:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Run database migrations
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE_URL: docker.io/${{ vars.DOCKERHUB_USERNAME }}/learnify:${{ github.sha }}
+        run: |
+          ENCODED_IMAGE_URL=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["IMAGE_URL"], safe=""))')
+          curl -fsS -X POST "${RENDER_DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}"
