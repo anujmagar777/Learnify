@@ -1,7 +1,7 @@
-import React from 'react'
-import WelcomeBanner from './_components/WelcomeBanner'
-import CourseList from './_components/CourseList'
-import EnrollCourseList from './_components/EnrollCourseList'
+import React from 'react';
+import WelcomeBanner from './_components/WelcomeBanner';
+import CourseList from './_components/CourseList';
+import EnrollCourseList from './_components/EnrollCourseList';
 
 // Main dashboard: welcome banner + enrolled + created courses.
 function Workspace() {
@@ -11,7 +11,7 @@ function Workspace() {
       <EnrollCourseList />
       <CourseList />
     </div>
-  )
+  );
 }
 
-export default Workspace
+export default Workspace;

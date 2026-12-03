@@ -1,25 +1,22 @@
-
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
-import React from 'react'
-import AppSidebar from './_components/AppSidebar.jsx'
-import AppHeader from './_components/AppHeader'
+import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import React from 'react';
+import AppSidebar from './_components/AppSidebar.jsx';
+import AppHeader from './_components/AppHeader';
 
 // Workspace provider composes the sidebar and header around page content.
-function WorkspaceProvider({children}) {
+function WorkspaceProvider({ children }) {
   return (
     <SidebarProvider>
-        {/* Persistent left navigation for workspace sections. */}
-        <AppSidebar/>     
-    <div className='w-full'>
+      {/* Persistent left navigation for workspace sections. */}
+      <AppSidebar />
+      <div className="w-full">
         {/* Top header with user actions and context. */}
-        <AppHeader/>
+        <AppHeader />
         {/* Main content area for each workspace page. */}
-        <div className='p-4 md:p-10'>
-      {children}
+        <div className="p-4 md:p-10">{children}</div>
       </div>
-    </div>
     </SidebarProvider>
-  )
+  );
 }
 
-export default WorkspaceProvider
+export default WorkspaceProvider;

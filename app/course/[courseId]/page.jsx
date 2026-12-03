@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import AppHeader from "@/app/workspace/_components/AppHeader";
-import React, { useState, useEffect } from "react";
-import ChapterContent from "./_components/ChapterContent";
-import ChapterListSidebar from "./_components/ChapterListSidebar";
-import { useParams } from "next/navigation";
-import axios from "axios";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import AppHeader from '@/app/workspace/_components/AppHeader';
+import React, { useState, useEffect } from 'react';
+import ChapterContent from './_components/ChapterContent';
+import ChapterListSidebar from './_components/ChapterListSidebar';
+import { useParams } from 'next/navigation';
+import axios from 'axios';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Enrolled course view with chapter sidebar and content reader.
 function Course() {
@@ -29,8 +29,8 @@ function Course() {
     setLoadError(null);
     try {
       // Pull course details plus enrollment status.
-      const result = await axios.get("/api/enroll-course?courseId=" + courseId);
-      console.log("API RESULT ", result.data);
+      const result = await axios.get('/api/enroll-course?courseId=' + courseId);
+      console.log('API RESULT ', result.data);
       setCourseInfo(result.data);
     } catch (e) {
       const status = e?.response?.status;
@@ -38,7 +38,8 @@ function Course() {
       setCourseInfo(null);
       setLoadError({
         status,
-        message: typeof message === "string" ? message : "Failed to load course",
+        message:
+          typeof message === 'string' ? message : 'Failed to load course',
         reviewStatus: e?.response?.data?.reviewStatus,
       });
     } finally {
@@ -48,7 +49,11 @@ function Course() {
 
   return (
     <div>
-      <AppHeader hideSidebar={true} hideUserButton={true} showDashboardLink={true} />
+      <AppHeader
+        hideSidebar={true}
+        hideUserButton={true}
+        showDashboardLink={true}
+      />
       <div className="px-4 md:px-6 py-4">
         <div className="mb-4">
           <Button
@@ -59,7 +64,7 @@ function Course() {
             disabled={!!loadError || isLoading}
           >
             {isSidebarOpen ? <ChevronLeft /> : <ChevronRight />}
-            {isSidebarOpen ? "Hide Chapters" : "Show Chapters"}
+            {isSidebarOpen ? 'Hide Chapters' : 'Show Chapters'}
           </Button>
         </div>
 
@@ -69,7 +74,9 @@ function Course() {
             {loadError.status === 403 ? (
               <div className="text-sm text-muted-foreground mt-2">
                 This course is not readable until it is verified by a professor.
-                {loadError.reviewStatus ? ` Current status: ${loadError.reviewStatus}.` : null}
+                {loadError.reviewStatus
+                  ? ` Current status: ${loadError.reviewStatus}.`
+                  : null}
               </div>
             ) : null}
             {loadError.status === 401 ? (
@@ -81,9 +88,18 @@ function Course() {
         ) : (
           <div className="flex w-full flex-col md:flex-row gap-4 md:gap-6 items-start">
             {/* Sidebar shows chapters and completion status. */}
-            {isSidebarOpen && <ChapterListSidebar courseInfo={courseInfo} isLoading={isLoading} />}
+            {isSidebarOpen && (
+              <ChapterListSidebar
+                courseInfo={courseInfo}
+                isLoading={isLoading}
+              />
+            )}
             {/* Main area shows video + topic content. */}
-            <ChapterContent courseInfo={courseInfo} refreshData={GetEnrolledCourseById} isLoading={isLoading} />
+            <ChapterContent
+              courseInfo={courseInfo}
+              refreshData={GetEnrolledCourseById}
+              isLoading={isLoading}
+            />
           </div>
         )}
       </div>

@@ -1,7 +1,7 @@
 const config = {
   // Tailwind CSS PostCSS plugin setup.
   plugins: {
-    "@tailwindcss/postcss": {},
+    '@tailwindcss/postcss': {},
   },
 };
 

@@ -12,7 +12,10 @@ export async function GET(req) {
   }
 
   // Fetch the user record for the authenticated email.
-  const users = await db.select().from(usersTable).where(eq(usersTable.email, email));
+  const users = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.email, email));
   const user = users?.[0];
   if (!user) {
     return NextResponse.json({ user: null }, { status: 401 });

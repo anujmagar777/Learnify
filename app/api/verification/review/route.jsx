@@ -16,25 +16,38 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     const token = typeof body?.token === 'string' ? body.token.trim() : '';
     const action = typeof body?.action === 'string' ? body.action.trim() : '';
-    const feedback = typeof body?.feedback === 'string' ? body.feedback.trim() : '';
+    const feedback =
+      typeof body?.feedback === 'string' ? body.feedback.trim() : '';
 
     if (!token) {
       return NextResponse.json({ error: 'token is required' }, { status: 400 });
     }
     if (action !== 'approve' && action !== 'request_changes') {
-      return NextResponse.json({ error: 'action must be approve or request_changes' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'action must be approve or request_changes' },
+        { status: 400 },
+      );
     }
 
     if (action === 'request_changes' && !feedback) {
-      return NextResponse.json({ error: 'Feedback is required to reject' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Feedback is required to reject' },
+        { status: 400 },
+      );
     }
 
     // Resolve the course by the hashed token.
     const tokenHash = sha256Hex(token);
-    const rows = await db.select().from(coursesTable).where(eq(coursesTable.reviewTokenHash, tokenHash));
+    const rows = await db
+      .select()
+      .from(coursesTable)
+      .where(eq(coursesTable.reviewTokenHash, tokenHash));
     const course = rows?.[0];
     if (!course) {
-      return NextResponse.json({ error: 'Invalid or expired link' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Invalid or expired link' },
+        { status: 404 },
+      );
     }
 
     // Update review status based on the professor action.
@@ -52,6 +65,9 @@ export async function POST(req) {
     return NextResponse.json({ ok: true, status: nextStatus });
   } catch (e) {
     console.error('/api/verification/review error:', e);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 },
+    );
   }
 }

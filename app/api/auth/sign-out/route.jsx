@@ -6,7 +6,8 @@ import { getSessionCookieName, hashSessionToken } from '@/lib/session';
 
 // Parse a cookie value from the raw Cookie header.
 function parseCookie(cookieHeader, name) {
-  if (typeof cookieHeader !== 'string' || cookieHeader.length === 0) return null;
+  if (typeof cookieHeader !== 'string' || cookieHeader.length === 0)
+    return null;
   const parts = cookieHeader.split(';');
   for (const part of parts) {
     const [k, ...v] = part.trim().split('=');
@@ -18,11 +19,14 @@ function parseCookie(cookieHeader, name) {
 export async function POST(req) {
   try {
     // Find the current session token and remove it from the DB.
-    const cookieHeader = req?.headers?.get?.('cookie') ?? req?.headers?.get?.('Cookie');
+    const cookieHeader =
+      req?.headers?.get?.('cookie') ?? req?.headers?.get?.('Cookie');
     const rawToken = parseCookie(cookieHeader, getSessionCookieName());
     const tokenHash = rawToken ? hashSessionToken(rawToken) : null;
     if (tokenHash) {
-      await db.delete(authSessionsTable).where(eq(authSessionsTable.tokenHash, tokenHash));
+      await db
+        .delete(authSessionsTable)
+        .where(eq(authSessionsTable.tokenHash, tokenHash));
     }
   } catch (e) {
     console.error('/api/auth/sign-out error:', e);

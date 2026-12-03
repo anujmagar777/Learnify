@@ -1,4 +1,4 @@
-import { coursesTable } from '@/config/schema'; 
+import { coursesTable } from '@/config/schema';
 import { db } from '@/config/db';
 import { eq, and, ilike, sql } from 'drizzle-orm';
 import { GoogleGenAI } from '@google/genai';
@@ -59,8 +59,8 @@ export async function POST(req) {
             ilike(coursesTable.name, courseName),
             ilike(coursesTable.category, courseCategory),
             eq(coursesTable.reviewStatus, 'verified'),
-            sql`${coursesTable.courseContent}::jsonb != '{}'::jsonb`
-          )
+            sql`${coursesTable.courseContent}::jsonb != '{}'::jsonb`,
+          ),
         )
         .limit(1);
 
@@ -71,7 +71,7 @@ export async function POST(req) {
             availableCourseId: verifiedDuplicates[0].cid,
             courseName: verifiedDuplicates[0].name,
           },
-          { status: 409 }
+          { status: 409 },
         );
       }
     }
@@ -93,29 +93,46 @@ export async function POST(req) {
     // Safe JSON parsing.
     let JSONResp;
     try {
-      const rawJson = rawResp.replace(/```json/i, '').replace(/```/g, '').trim();
+      const rawJson = rawResp
+        .replace(/```json/i, '')
+        .replace(/```/g, '')
+        .trim();
       JSONResp = JSON.parse(rawJson);
     } catch (err) {
       console.error('AI returned invalid JSON:', rawResp);
-      return NextResponse.json({ error: 'AI returned invalid JSON', rawResp }, { status: 500 });
+      return NextResponse.json(
+        { error: 'AI returned invalid JSON', rawResp },
+        { status: 500 },
+      );
     }
 
     if (!JSONResp?.course) {
-      return NextResponse.json({ error: 'AI response missing course data', rawResp }, { status: 500 });
+      return NextResponse.json(
+        { error: 'AI response missing course data', rawResp },
+        { status: 500 },
+      );
     }
 
     // Generate course banner image.
     const bannerPrompt =
-      (typeof JSONResp.course?.imagePrompt === 'string' && JSONResp.course.imagePrompt.trim())
+      typeof JSONResp.course?.imagePrompt === 'string' &&
+      JSONResp.course.imagePrompt.trim()
         ? JSONResp.course.imagePrompt.trim()
-        : (typeof JSONResp.course?.chapters?.[0]?.imagePrompt === 'string' && JSONResp.course.chapters[0].imagePrompt.trim())
+        : typeof JSONResp.course?.chapters?.[0]?.imagePrompt === 'string' &&
+            JSONResp.course.chapters[0].imagePrompt.trim()
           ? JSONResp.course.chapters[0].imagePrompt.trim()
           : `Create a modern course banner illustration for: ${JSONResp.course?.name ?? 'an online course'}`;
 
-    const bannerImageUrl = await GenerateImage(bannerPrompt, JSONResp.course?.name || formData.name);
+    const bannerImageUrl = await GenerateImage(
+      bannerPrompt,
+      JSONResp.course?.name || formData.name,
+    );
 
     const domainSource =
-      formData.courseDomain || JSONResp.course?.name || formData.name || courseId;
+      formData.courseDomain ||
+      JSONResp.course?.name ||
+      formData.name ||
+      courseId;
     const courseDomain = toSlug(domainSource) || courseId;
 
     // Save course to database.
@@ -132,15 +149,19 @@ export async function POST(req) {
     return NextResponse.json({ courseId });
   } catch (error) {
     console.error('Generate course error:', error);
-    return NextResponse.json({ error: 'Failed to generate course', message: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to generate course', message: error.message },
+      { status: 500 },
+    );
   }
 }
 
 // Build a prompt-to-image URL, then warm it so viewers get the provider's cached copy.
 const GenerateImage = async (imagePrompt, fallbackText = '') => {
-  const promptText = typeof imagePrompt === 'string' && imagePrompt.trim()
-    ? imagePrompt.trim()
-    : fallbackText || 'online course';
+  const promptText =
+    typeof imagePrompt === 'string' && imagePrompt.trim()
+      ? imagePrompt.trim()
+      : fallbackText || 'online course';
   // Keep the prompt short enough for proxies.
   const prompt = encodeURIComponent(promptText.slice(0, 900));
   const seed = Math.floor(Math.random() * 1_000_000);
@@ -153,6 +174,8 @@ const GenerateImage = async (imagePrompt, fallbackText = '') => {
     console.error('Banner image generation failed:', error?.message ?? error);
   }
   // Free image generation is rate limited; fall back to a branded placeholder.
-  const label = encodeURIComponent((fallbackText || 'Learnify Course').slice(0, 40));
+  const label = encodeURIComponent(
+    (fallbackText || 'Learnify Course').slice(0, 40),
+  );
   return `https://placehold.co/1024x576/312e81/ffffff.png?text=${label}`;
 };

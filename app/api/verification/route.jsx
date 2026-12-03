@@ -21,10 +21,16 @@ export async function GET(req) {
 
     // Find the course associated with this verification token.
     const tokenHash = sha256Hex(token);
-    const rows = await db.select().from(coursesTable).where(eq(coursesTable.reviewTokenHash, tokenHash));
+    const rows = await db
+      .select()
+      .from(coursesTable)
+      .where(eq(coursesTable.reviewTokenHash, tokenHash));
     const course = rows?.[0];
     if (!course) {
-      return NextResponse.json({ error: 'Invalid or expired link' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Invalid or expired link' },
+        { status: 404 },
+      );
     }
 
     // Minimal info for professor review (no sensitive user data).
@@ -38,7 +44,9 @@ export async function GET(req) {
         category: course?.category ?? courseJson?.category,
         level: course?.level ?? courseJson?.level,
         noOfChapters: course?.noOfChapters ?? courseJson?.noOfChapters,
-        chapters: Array.isArray(courseJson?.chapters) ? courseJson.chapters : [],
+        chapters: Array.isArray(courseJson?.chapters)
+          ? courseJson.chapters
+          : [],
         courseContent: Array.isArray(courseContent) ? courseContent : [],
         reviewStatus: course?.reviewStatus ?? 'draft',
         reviewFeedback: course?.reviewFeedback ?? null,
@@ -47,6 +55,9 @@ export async function GET(req) {
     });
   } catch (e) {
     console.error('/api/verification GET error:', e);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 },
+    );
   }
 }
