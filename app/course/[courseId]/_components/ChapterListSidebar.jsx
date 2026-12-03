@@ -22,7 +22,7 @@ function ChapterListSidebar({ courseInfo, isLoading = false }) {
   const { selectedChapterIndex, setSelectedChapterIndex } = useContext(
     SelectedChapterIndexContext,
   );
-  let completedChapter = enrollCourse?.completedChapters ?? [];
+  const completedChapter = enrollCourse?.completedChapters ?? [];
 
   // Parse courseContent if it's a string.
   const parsedCourseContent = Array.isArray(courseContent)

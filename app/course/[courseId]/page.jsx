@@ -19,33 +19,31 @@ function Course() {
 
   useEffect(() => {
     // Load the enrolled course when the route param is available.
-    if (courseId) {
-      GetEnrolledCourseById();
-    }
+    if (!courseId) return;
+    (async () => {
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        // Pull course details plus enrollment status.
+        const result = await axios.get(
+          '/api/enroll-course?courseId=' + courseId,
+        );
+        setCourseInfo(result.data);
+      } catch (e) {
+        const status = e?.response?.status;
+        const message = e?.response?.data?.error;
+        setCourseInfo(null);
+        setLoadError({
+          status,
+          message:
+            typeof message === 'string' ? message : 'Failed to load course',
+          reviewStatus: e?.response?.data?.reviewStatus,
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    })();
   }, [courseId]);
-
-  const GetEnrolledCourseById = async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      // Pull course details plus enrollment status.
-      const result = await axios.get('/api/enroll-course?courseId=' + courseId);
-      console.log('API RESULT ', result.data);
-      setCourseInfo(result.data);
-    } catch (e) {
-      const status = e?.response?.status;
-      const message = e?.response?.data?.error;
-      setCourseInfo(null);
-      setLoadError({
-        status,
-        message:
-          typeof message === 'string' ? message : 'Failed to load course',
-        reviewStatus: e?.response?.data?.reviewStatus,
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div>

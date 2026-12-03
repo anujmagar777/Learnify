@@ -7,35 +7,35 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 
+function isRubyCourse(course) {
+  const name = (course?.name || course?.courseJson?.course?.name || '')
+    .toString()
+    .toLowerCase()
+    .trim();
+  return name === 'ruby';
+}
+
 // List of courses the user has enrolled in.
 function EnrollCourseList() {
   const [enrolledCourseList, setEnrolledCourseList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const isRubyCourse = (course) => {
-    const name = (course?.name || course?.courseJson?.course?.name || '')
-      .toString()
-      .toLowerCase()
-      .trim();
-    return name === 'ruby';
-  };
   useEffect(() => {
     // Load enrollments on first render.
-    GetEnrolledCourse();
+    (async () => {
+      try {
+        setLoading(true);
+        const result = await axios.get('/api/enroll-course');
+        const list = Array.isArray(result.data) ? result.data : [];
+        setEnrolledCourseList(
+          list.filter((item) => !isRubyCourse(item?.courses)),
+        );
+      } catch (err) {
+        setEnrolledCourseList([]);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
-  const GetEnrolledCourse = async () => {
-    try {
-      setLoading(true);
-      const result = await axios.get('/api/enroll-course');
-      const list = Array.isArray(result.data) ? result.data : [];
-      setEnrolledCourseList(
-        list.filter((item) => !isRubyCourse(item?.courses)),
-      );
-    } catch (err) {
-      setEnrolledCourseList([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -52,7 +52,7 @@ function EnrollCourseList() {
         <h2 className="font-bold text-2xl">Continue learning your course</h2>
         <div className="mt-4 border border-border rounded-2xl p-6 bg-secondary">
           <p className="text-muted-foreground">
-            You haven't enrolled in any courses yet
+            You haven&apos;t enrolled in any courses yet
           </p>
           <div className="mt-4">
             <Button asChild>

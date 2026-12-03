@@ -243,7 +243,6 @@ export async function POST(req) {
 
   const promises = normalizedChapters.map(async (chapter) => {
     try {
-      console.log('Generating content for chapter:', chapter?.chapterName);
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
       const model = genAI.getGenerativeModel({
         model: 'gemini-3.5-flash-lite',
@@ -255,13 +254,6 @@ export async function POST(req) {
       const response = await result.response;
       const text = response.text();
 
-      console.log(
-        'Raw Gemini response for',
-        chapter?.chapterName,
-        ':',
-        text.substring(0, 200),
-      );
-
       const rawJson = text
         .replace(/```json/i, '')
         .replace(/```/g, '')
@@ -269,12 +261,6 @@ export async function POST(req) {
       let JSONResp;
       try {
         JSONResp = JSON.parse(rawJson);
-        console.log(
-          'Parsed JSON for chapter',
-          chapter?.chapterName,
-          'topics:',
-          JSONResp.topics?.length || 0,
-        );
       } catch (e) {
         console.error('Failed to parse Gemini response as JSON:', e);
         JSONResp = {
@@ -317,11 +303,6 @@ export async function POST(req) {
       : chapterNameSet.has(name.toLowerCase().trim());
   });
 
-  console.log(
-    'Generated CourseContent:',
-    JSON.stringify(filteredContent, null, 2),
-  );
-
   // Save to database and reset verification workflow state.
   const updatedCourseJson = workingLayout
     ? { course: { ...workingLayout, noOfChapters: chapters.length } }
@@ -341,8 +322,6 @@ export async function POST(req) {
       reviewReviewedAt: null,
     })
     .where(eq(coursesTable.cid, courseId));
-
-  console.log('DB Update Response:', dbResp);
 
   return NextResponse.json({
     courseName: courseTitle,
@@ -384,7 +363,6 @@ const GetYoutubeVideo = async (topic) => {
       key: process.env.YOUTUBE_API_KEY,
     };
 
-    console.log('Fetching YouTube videos for topic:', topic);
     const resp = await axios.get(YOUTUBE_BASE_URL, { params });
     const items = resp.data.items || [];
     const videoIds = items.map((item) => item.id?.videoId).filter(Boolean);
@@ -423,7 +401,6 @@ const GetYoutubeVideo = async (topic) => {
         thumbnail: item.snippet?.thumbnails?.medium?.url,
       }));
 
-    console.log(`Found ${videos.length} videos for topic: ${topic}`);
     return videos;
   } catch (error) {
     console.error(

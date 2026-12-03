@@ -13,12 +13,6 @@ function ChapterContent({ courseInfo, refreshData, isLoading = false }) {
   const courseContent = courseInfo?.courses?.courseContent;
   const enrollCourse = courseInfo?.enrollCourse;
 
-  // Debug logging for development builds.
-  useEffect(() => {
-    console.log('ChapterContent - courseInfo:', courseInfo);
-    console.log('ChapterContent - courseContent:', courseContent);
-  }, [courseInfo, courseContent]);
-
   const { selectedChapterIndex, setSelectedChapterIndex } = useContext(
     SelectedChapterIndexContext,
   );
@@ -28,17 +22,14 @@ function ChapterContent({ courseInfo, refreshData, isLoading = false }) {
   // Normalize courseContent into an array we can safely read from.
   const parsedCourseContent = useMemo(() => {
     if (!courseContent) {
-      console.log('No courseContent');
       return [];
     }
     if (Array.isArray(courseContent)) {
-      console.log('courseContent is array, length:', courseContent.length);
       return courseContent;
     }
     if (typeof courseContent === 'string') {
       try {
         const parsed = JSON.parse(courseContent);
-        console.log('Parsed courseContent from string:', parsed);
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         console.error(
@@ -50,12 +41,6 @@ function ChapterContent({ courseInfo, refreshData, isLoading = false }) {
         return [];
       }
     }
-    console.log(
-      'courseContent type:',
-      typeof courseContent,
-      'value:',
-      courseContent,
-    );
     return [];
   }, [courseContent]);
 

@@ -15,42 +15,41 @@ function EditCourse({ viewCourse = false }) {
 
   useEffect(() => {
     // Load the course details when route param is ready.
-    if (courseId) GetCourseInfo();
-  }, [courseId]);
+    if (!courseId) return;
+    (async () => {
+      setLoading(true);
+      setError('');
+      try {
+        // Fetch course info (owner-only).
+        const result = await axios.get('/api/courses?courseId=' + courseId);
+        const data = result.data;
 
-  const GetCourseInfo = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      // Fetch course info (owner-only).
-      const result = await axios.get('/api/courses?courseId=' + courseId);
-      const data = result.data;
+        if (!data) {
+          setError(
+            'Course not found. You may not have permission to edit this course.',
+          );
+          setCourse(null);
+          return;
+        }
 
-      if (!data) {
-        setError(
-          'Course not found. You may not have permission to edit this course.',
-        );
+        // If backend cloned a copy for this user, move to the new id.
+        if (data?.cid && data.cid !== courseId && data?.duplicatedFrom) {
+          router.replace('/workspace/edit-course/' + data.cid);
+          return;
+        }
+
+        setCourse(data);
+      } catch (err) {
+        const msg =
+          err?.response?.data?.error ||
+          'Course not found. You may not have permission to edit this course.';
+        setError(msg);
         setCourse(null);
-        return;
+      } finally {
+        setLoading(false);
       }
-
-      // If backend cloned a copy for this user, move to the new id.
-      if (data?.cid && data.cid !== courseId && data?.duplicatedFrom) {
-        router.replace('/workspace/edit-course/' + data.cid);
-        return;
-      }
-
-      setCourse(data);
-    } catch (err) {
-      const msg =
-        err?.response?.data?.error ||
-        'Course not found. You may not have permission to edit this course.';
-      setError(msg);
-      setCourse(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+    })();
+  }, [courseId, router]);
 
   return (
     <div>

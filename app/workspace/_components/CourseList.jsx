@@ -1,11 +1,19 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useCallback, useEffect, useState, useContext } from 'react';
 import AddNewCourseDialog from './AddNewCourseDialog';
 import axios from 'axios';
 import CourseCard from './CourseCard';
 import { Loader2 } from 'lucide-react';
 import { UserDetailContext } from '@/context/UserDetailContext';
+
+function isRubyCourse(course) {
+  const name = (course?.name || course?.courseJson?.course?.name || '')
+    .toString()
+    .toLowerCase()
+    .trim();
+  return name === 'ruby';
+}
 
 // List of courses created by the current user.
 function CourseList() {
@@ -13,15 +21,8 @@ function CourseList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { userDetail, isUserLoading } = useContext(UserDetailContext);
-  const isRubyCourse = (course) => {
-    const name = (course?.name || course?.courseJson?.course?.name || '')
-      .toString()
-      .toLowerCase()
-      .trim();
-    return name === 'ruby';
-  };
   // Fetch the user's courses from the API.
-  const GetCourseList = async () => {
+  const GetCourseList = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -34,7 +35,7 @@ function CourseList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
   useEffect(() => {
     // Wait for user data before requesting personal courses.
     if (isUserLoading) return;
@@ -43,7 +44,7 @@ function CourseList() {
     } else {
       setLoading(false);
     }
-  }, [isUserLoading, userDetail?.email]);
+  }, [isUserLoading, userDetail?.email, GetCourseList]);
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -91,7 +92,7 @@ function CourseList() {
       {courseList?.length === 0 ? (
         <div className="flex p-7 items-center justify-center flex-col border rounded-2xl mt-2 bg-secondary">
           <h2 className="my-2 text-xl font-bold">
-            You haven't created any courses yet
+            You haven&apos;t created any courses yet
           </h2>
           <AddNewCourseDialog>
             <Button>Create your course</Button>

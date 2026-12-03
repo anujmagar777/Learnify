@@ -3,10 +3,24 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import axios from 'axios';
 import { Loader2, Search } from 'lucide-react';
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import CourseCard from '../_components/CourseCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
+
+function isRubyCourse(course) {
+  const name = (course?.name || course?.courseJson?.course?.name || '')
+    .toString()
+    .toLowerCase()
+    .trim();
+  return name === 'ruby';
+}
 
 // Inner component so Suspense can handle search params.
 function ExploreContent() {
@@ -16,15 +30,8 @@ function ExploreContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const isRubyCourse = (course) => {
-    const name = (course?.name || course?.courseJson?.course?.name || '')
-      .toString()
-      .toLowerCase()
-      .trim();
-    return name === 'ruby';
-  };
   // Fetch all verified courses for exploration.
-  const GetCourseList = async () => {
+  const GetCourseList = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -37,10 +44,10 @@ function ExploreContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
   useEffect(() => {
     GetCourseList();
-  }, []);
+  }, [GetCourseList]);
 
   // Simple search that scores by match position.
   const normalizedQuery = searchTerm.trim().toLowerCase();
@@ -115,7 +122,7 @@ function ExploreContent() {
           ))
         ) : (
           <div className="col-span-full text-center text-muted-foreground py-8">
-            No courses match "{searchTerm.trim()}".
+            No courses match &quot;{searchTerm.trim()}&quot;.
           </div>
         )}
       </div>

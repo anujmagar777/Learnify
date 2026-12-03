@@ -66,10 +66,8 @@ function AddNewCourseDialog({ children }) {
       ...prev,
       [field]: value,
     }));
-    console.log(formData);
   };
   const onGenerate = async () => {
-    console.log(formData);
     const courseId = uuidv4();
     try {
       // Basic client-side validation to keep requests clean.
@@ -103,7 +101,6 @@ function AddNewCourseDialog({ children }) {
           },
         },
       );
-      console.log(result.data);
       if (result.data.resp == 'limit exceed') {
         toast.warning('Course creation limit reached');
         setLoading(false);
@@ -136,7 +133,7 @@ function AddNewCourseDialog({ children }) {
       }
       toast.error('Failed to create course. Please try again.');
       setLoading(false);
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -262,8 +259,8 @@ function AddNewCourseDialog({ children }) {
               <span>This course is already available</span>
             </DialogTitle>
             <DialogDescription>
-              This course "{availableCourseDialog?.courseName}" is already
-              available in the system.
+              This course &quot;{availableCourseDialog?.courseName}&quot; is
+              already available in the system.
             </DialogDescription>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">

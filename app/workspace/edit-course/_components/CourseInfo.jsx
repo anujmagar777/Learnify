@@ -94,6 +94,7 @@ function CourseInfo({ course, viewCourse, refreshCourse }) {
     if (suggested?.email) {
       setProfessorEmail(suggested.email);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course, professorList, professorEmail]);
 
   if (!course || !isMounted) {
@@ -367,7 +368,10 @@ function CourseInfo({ course, viewCourse, refreshCourse }) {
         toast.message(
           `Email not configured.${suffix}${extra} (Check console for link)`,
         );
-        console.log('Professor verification link:', resp.data.verificationLink);
+        console.warn(
+          'Professor verification link:',
+          resp.data.verificationLink,
+        );
       } else {
         toast.success('Sent to professor for verification');
       }
@@ -414,7 +418,6 @@ function CourseInfo({ course, viewCourse, refreshCourse }) {
         courseTitle: course?.name,
         courseId: course?.cid,
       });
-      console.log(result.data);
       toast.success('Course Generated Successfully');
       await refreshCourse?.();
       setVerificationNoticeVisible(false);
@@ -760,8 +763,8 @@ function CourseInfo({ course, viewCourse, refreshCourse }) {
               <span>This course is already available</span>
             </DialogTitle>
             <DialogDescription>
-              This course "{availableCourseDialog?.courseName}" is already
-              available in the system.
+              This course &quot;{availableCourseDialog?.courseName}&quot; is
+              already available in the system.
             </DialogDescription>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
