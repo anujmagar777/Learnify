@@ -5,7 +5,11 @@ import { and, eq, or, ilike } from 'drizzle-orm';
 import { db } from '@/config/db';
 import { coursesTable, professorsTable } from '@/config/schema';
 import { getUserEmailFromRequestAsync } from '@/lib/authServer';
-import { getAppBaseUrl, getProfessorEmail, sendProfessorVerificationEmail } from '@/lib/mail';
+import {
+  getAppBaseUrl,
+  getProfessorEmail,
+  sendProfessorVerificationEmail,
+} from '@/lib/mail';
 
 // Hash the review token for storage.
 function sha256Hex(input) {
@@ -29,10 +33,10 @@ function normalize(str = '') {
 // Score a professor based on how well they match the course.
 function scoreProfessorForCourse(prof, courseName, courseCategory) {
   const spec = prof?.specializations;
-  const specialization = Array.isArray(spec) 
+  const specialization = Array.isArray(spec)
     ? spec.join(', ').toLowerCase().trim()
     : normalize(spec);
-  
+
   if (!specialization) return 0;
 
   let score = 0;
@@ -41,7 +45,7 @@ function scoreProfessorForCourse(prof, courseName, courseCategory) {
   const courseNameWords = courseName.split(/\s+/);
   for (const word of courseNameWords) {
     if (word.length > 3 && specialization.includes(word)) {
-      score += 10;  // Higher priority for course name matching
+      score += 10; // Higher priority for course name matching
     }
   }
 
@@ -61,8 +65,12 @@ function scoreProfessorForCourse(prof, courseName, courseCategory) {
 
 // Pick the best available professor for this course.
 function pickBestProfessor(course, professors) {
-  const courseCategory = normalize(course?.category || course?.courseJson?.course?.category);
-  const courseName = normalize(course?.name || course?.courseJson?.course?.name);
+  const courseCategory = normalize(
+    course?.category || course?.courseJson?.course?.category,
+  );
+  const courseName = normalize(
+    course?.name || course?.courseJson?.course?.name,
+  );
   if (!Array.isArray(professors) || professors.length === 0) return null;
 
   let best = null;
@@ -89,17 +97,29 @@ export async function POST(req) {
 
     // Read the course id and optional professor selection.
     const body = await req.json().catch(() => ({}));
-    const courseId = typeof body?.courseId === 'string' ? body.courseId.trim() : '';
-    const professorEmailInput = typeof body?.professorEmail === 'string' ? body.professorEmail.trim() : '';
+    const courseId =
+      typeof body?.courseId === 'string' ? body.courseId.trim() : '';
+    const professorEmailInput =
+      typeof body?.professorEmail === 'string'
+        ? body.professorEmail.trim()
+        : '';
 
     if (!courseId) {
-      return NextResponse.json({ error: 'courseId is required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'courseId is required' },
+        { status: 400 },
+      );
     }
 
     const courses = await db
       .select()
       .from(coursesTable)
-      .where(and(eq(coursesTable.cid, courseId), eq(coursesTable.userEmail, userEmail)));
+      .where(
+        and(
+          eq(coursesTable.cid, courseId),
+          eq(coursesTable.userEmail, userEmail),
+        ),
+      );
 
     const course = courses?.[0];
     if (!course) {
@@ -108,7 +128,10 @@ export async function POST(req) {
 
     // Require content before asking a professor to review.
     if (!isCourseContentGenerated(course)) {
-      return NextResponse.json({ error: 'Generate course content before submitting for verification' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Generate course content before submitting for verification' },
+        { status: 400 },
+      );
     }
 
     const currentStatus = course.reviewStatus || 'draft';
@@ -119,24 +142,43 @@ export async function POST(req) {
     // Fetch all professors for matching/validation.
     const allProfessors = await db.select().from(professorsTable);
     if (!allProfessors.length) {
-      return NextResponse.json({ error: 'No professor available for this course category' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'No professor available for this course category' },
+        { status: 400 },
+      );
     }
 
-    const courseCategory = normalize(course?.category || course?.courseJson?.course?.category);
-    const courseName = normalize(course?.name || course?.courseJson?.course?.name);
+    const courseCategory = normalize(
+      course?.category || course?.courseJson?.course?.category,
+    );
+    const courseName = normalize(
+      course?.name || course?.courseJson?.course?.name,
+    );
 
     let assignedProfessor = null;
 
     if (professorEmailInput) {
       // If a specific professor was chosen, verify they are a good match.
-      const candidate = allProfessors.find((p) => normalize(p.email) === normalize(professorEmailInput));
+      const candidate = allProfessors.find(
+        (p) => normalize(p.email) === normalize(professorEmailInput),
+      );
       if (!candidate) {
-        return NextResponse.json({ error: 'Selected professor is not allowed' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Selected professor is not allowed' },
+          { status: 400 },
+        );
       }
 
-      const score = scoreProfessorForCourse(candidate, courseName, courseCategory);
+      const score = scoreProfessorForCourse(
+        candidate,
+        courseName,
+        courseCategory,
+      );
       if (score <= 0) {
-        return NextResponse.json({ error: 'Selected professor is not allowed for this course' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Selected professor is not allowed for this course' },
+          { status: 400 },
+        );
       }
 
       assignedProfessor = candidate;
@@ -144,7 +186,10 @@ export async function POST(req) {
       // Otherwise auto-assign the best matching professor.
       const best = pickBestProfessor(course, allProfessors);
       if (!best) {
-        return NextResponse.json({ error: 'No professor available for this course category' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'No professor available for this course category' },
+          { status: 400 },
+        );
       }
       assignedProfessor = best;
     }
@@ -168,7 +213,12 @@ export async function POST(req) {
         reviewFeedback: null,
         reviewReviewedAt: null,
       })
-      .where(and(eq(coursesTable.cid, courseId), eq(coursesTable.userEmail, userEmail)));
+      .where(
+        and(
+          eq(coursesTable.cid, courseId),
+          eq(coursesTable.userEmail, userEmail),
+        ),
+      );
 
     // Send the review link to the professor.
     const emailResult = await sendProfessorVerificationEmail({
@@ -189,10 +239,13 @@ export async function POST(req) {
       emailMissing: emailResult.ok ? undefined : emailResult.missing,
       emailMessage: emailResult.ok ? undefined : emailResult.message,
       verificationLink: emailResult.ok ? undefined : verificationLink,
-      message: `Verification submitted to ${assignedProfessor?.name || 'the assigned professor'}`
+      message: `Verification submitted to ${assignedProfessor?.name || 'the assigned professor'}`,
     });
   } catch (e) {
     console.error('/api/courses/submit-verification error:', e);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 },
+    );
   }
 }

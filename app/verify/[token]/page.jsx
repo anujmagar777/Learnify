@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
@@ -30,13 +30,17 @@ export default function VerifyCoursePage() {
         // Load course data from the verification token.
         setLoading(true);
         setError(null);
-        const resp = await axios.get(`/api/verification?token=${encodeURIComponent(token)}`);
+        const resp = await axios.get(
+          `/api/verification?token=${encodeURIComponent(token)}`,
+        );
         if (!alive) return;
         setCourse(resp.data?.course ?? null);
         setFeedback(resp.data?.course?.reviewFeedback ?? '');
       } catch (e) {
         const msg = e?.response?.data?.error;
-        setError(typeof msg === 'string' ? msg : 'Failed to load verification page');
+        setError(
+          typeof msg === 'string' ? msg : 'Failed to load verification page',
+        );
       } finally {
         if (alive) setLoading(false);
       }
@@ -103,7 +107,8 @@ export default function VerifyCoursePage() {
         <div className="max-w-2xl mx-auto border border-border rounded-2xl bg-card p-6">
           <div className="text-lg font-semibold">Thanks!</div>
           <div className="text-sm text-muted-foreground mt-2">
-            Review submitted. Status: <span className="font-medium text-foreground">{doneStatus}</span>
+            Review submitted. Status:{' '}
+            <span className="font-medium text-foreground">{doneStatus}</span>
           </div>
         </div>
       </div>
@@ -115,15 +120,21 @@ export default function VerifyCoursePage() {
       <div className="max-w-2xl mx-auto border border-border rounded-2xl bg-card p-6 space-y-4">
         <div>
           <div className="text-lg font-semibold">Course Verification</div>
-          <div className="text-sm text-muted-foreground">Review the AI-generated course and provide feedback.</div>
+          <div className="text-sm text-muted-foreground">
+            Review the AI-generated course and provide feedback.
+          </div>
         </div>
 
         <div className="border border-border rounded-xl p-4 bg-background">
           <div className="text-sm text-muted-foreground">Course</div>
           <div className="text-base font-semibold">{course?.name ?? '—'}</div>
-          <div className="text-sm text-muted-foreground mt-1">{course?.description ?? '—'}</div>
+          <div className="text-sm text-muted-foreground mt-1">
+            {course?.description ?? '—'}
+          </div>
           <div className="text-sm text-muted-foreground mt-3">
-            Category: <span className="text-foreground">{course?.category ?? '—'}</span> · Level:{' '}
+            Category:{' '}
+            <span className="text-foreground">{course?.category ?? '—'}</span> ·
+            Level:{' '}
             <span className="text-foreground">{course?.level ?? '—'}</span>
           </div>
         </div>
@@ -150,10 +161,12 @@ export default function VerifyCoursePage() {
           </div>
 
           <div className="mt-3">
-            {Array.isArray(course?.courseContent) && course.courseContent.length > 0 ? (
+            {Array.isArray(course?.courseContent) &&
+            course.courseContent.length > 0 ? (
               <Accordion type="single" collapsible>
                 {course.courseContent.map((chapter, idx) => {
-                  const chapterName = chapter?.courseData?.chapterName || `Chapter ${idx + 1}`;
+                  const chapterName =
+                    chapter?.courseData?.chapterName || `Chapter ${idx + 1}`;
                   const topics = Array.isArray(chapter?.courseData?.topics)
                     ? chapter.courseData.topics
                     : chapter?.courseData?.topics
@@ -166,15 +179,24 @@ export default function VerifyCoursePage() {
                       </AccordionTrigger>
                       <AccordionContent>
                         {topics.length === 0 ? (
-                          <div className="text-sm text-muted-foreground">No topics</div>
+                          <div className="text-sm text-muted-foreground">
+                            No topics
+                          </div>
                         ) : (
                           <div className="space-y-4">
                             {topics.map((t, tIdx) => (
-                              <div key={tIdx} className="border border-border rounded-lg p-3">
-                                <div className="font-medium text-sm">{t?.topic || `Topic ${tIdx + 1}`}</div>
+                              <div
+                                key={tIdx}
+                                className="border border-border rounded-lg p-3"
+                              >
+                                <div className="font-medium text-sm">
+                                  {t?.topic || `Topic ${tIdx + 1}`}
+                                </div>
                                 <div
                                   className="prose prose-sm max-w-none mt-2"
-                                  dangerouslySetInnerHTML={{ __html: t?.content || '' }}
+                                  dangerouslySetInnerHTML={{
+                                    __html: t?.content || '',
+                                  }}
                                 />
                               </div>
                             ))}
@@ -186,7 +208,9 @@ export default function VerifyCoursePage() {
                 })}
               </Accordion>
             ) : (
-              <div className="text-sm text-muted-foreground mt-2">No generated content found.</div>
+              <div className="text-sm text-muted-foreground mt-2">
+                No generated content found.
+              </div>
             )}
           </div>
         </div>
@@ -194,10 +218,18 @@ export default function VerifyCoursePage() {
         <div className="flex gap-2">
           {showRejectFeedback ? (
             <>
-              <Button variant="outline" disabled={!canSubmit} onClick={() => setShowRejectFeedback(false)}>
+              <Button
+                variant="outline"
+                disabled={!canSubmit}
+                onClick={() => setShowRejectFeedback(false)}
+              >
                 Cancel
               </Button>
-              <Button variant="outline" disabled={!canSubmitRejection} onClick={() => submit('request_changes')}>
+              <Button
+                variant="outline"
+                disabled={!canSubmitRejection}
+                onClick={() => submit('request_changes')}
+              >
                 Submit rejection
               </Button>
             </>

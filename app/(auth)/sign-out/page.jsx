@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import React, { useContext, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import axios from "axios";
-import { clearStoredUser } from "@/lib/authClient";
-import { UserDetailContext } from "@/context/UserDetailContext";
+import React, { useContext, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
+import { clearStoredUser } from '@/lib/authClient';
+import { UserDetailContext } from '@/context/UserDetailContext';
 
 // Sign out immediately on page load, then redirect home.
 export default function SignOutPage() {
@@ -31,13 +31,15 @@ export default function SignOutPage() {
     return () => {
       alive = false;
     };
-  }, [router]);
+  }, [router, setUserDetail]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-8 shadow-xl">
         <h1 className="text-2xl font-bold text-foreground">Signing out...</h1>
-        <p className="text-muted-foreground mt-2">Redirecting you to the home page.</p>
+        <p className="text-muted-foreground mt-2">
+          Redirecting you to the home page.
+        </p>
       </div>
     </div>
   );

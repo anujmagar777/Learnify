@@ -1,8 +1,12 @@
-import { coursesTable, enrollCourseTable, professorsTable } from "@/config/schema";
-import { eq, and, desc, leftJoin } from "drizzle-orm";
-import { db } from "@/config/db";
-import { NextResponse } from "next/server";
-import { getUserEmailFromRequestAsync } from "@/lib/authServer";
+import {
+  coursesTable,
+  enrollCourseTable,
+  professorsTable,
+} from '@/config/schema';
+import { eq, and, desc, leftJoin } from 'drizzle-orm';
+import { db } from '@/config/db';
+import { NextResponse } from 'next/server';
+import { getUserEmailFromRequestAsync } from '@/lib/authServer';
 
 const HIDDEN_COURSE_IDS = new Set([25]);
 
@@ -12,11 +16,14 @@ export async function POST(req) {
   const userEmail = await getUserEmailFromRequestAsync(req);
 
   if (!userEmail) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   if (!courseId) {
-    return NextResponse.json({ error: "courseId is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: 'courseId is required' },
+      { status: 400 },
+    );
   }
 
   // Check if the user is already enrolled to avoid duplicates.
@@ -26,8 +33,8 @@ export async function POST(req) {
     .where(
       and(
         eq(enrollCourseTable.userEmail, userEmail),
-        eq(enrollCourseTable.cid, courseId)
-      )
+        eq(enrollCourseTable.cid, courseId),
+      ),
     );
 
   if (enrollCourses?.length === 0) {
@@ -42,17 +49,17 @@ export async function POST(req) {
     return NextResponse.json(result);
   }
 
-  return NextResponse.json({ resp: "Course already enrolled" });
+  return NextResponse.json({ resp: 'Course already enrolled' });
 }
 
 // Fetch enrolled courses (list or a single course if courseId is provided).
 export async function GET(req) {
   const userEmail = await getUserEmailFromRequestAsync(req);
   const { searchParams } = new URL(req.url);
-  const courseId = searchParams?.get("courseId");
+  const courseId = searchParams?.get('courseId');
 
   if (!userEmail) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   if (courseId) {
@@ -61,38 +68,47 @@ export async function GET(req) {
       .select()
       .from(coursesTable)
       .innerJoin(enrollCourseTable, eq(coursesTable.cid, enrollCourseTable.cid))
-      .leftJoin(professorsTable, eq(coursesTable.reviewProfessorEmail, professorsTable.email))
+      .leftJoin(
+        professorsTable,
+        eq(coursesTable.reviewProfessorEmail, professorsTable.email),
+      )
       .where(
         and(
           eq(enrollCourseTable.userEmail, userEmail),
-          eq(enrollCourseTable.cid, courseId)
-        )
+          eq(enrollCourseTable.cid, courseId),
+        ),
       )
       .orderBy(desc(enrollCourseTable.id));
 
     const row = result?.[0];
     if (!row) {
-      return NextResponse.json({ error: "Enrollment not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Enrollment not found' },
+        { status: 404 },
+      );
     }
 
     const course = row?.courses;
     if (course && HIDDEN_COURSE_IDS.has(course.id)) {
-      return NextResponse.json({ error: "Enrollment not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Enrollment not found' },
+        { status: 404 },
+      );
     }
     const professor = row?.professors;
-    const reviewStatus = course?.reviewStatus ?? "draft";
+    const reviewStatus = course?.reviewStatus ?? 'draft';
 
-    if (reviewStatus !== "verified") {
+    if (reviewStatus !== 'verified') {
       return NextResponse.json(
-        { error: "Course content is pending verification", reviewStatus },
-        { status: 403 }
+        { error: 'Course content is pending verification', reviewStatus },
+        { status: 403 },
       );
     }
 
     // Ensure courseContent is properly parsed as array.
     const courseContent = course?.courseContent;
     let parsedCourseContent = courseContent;
-    
+
     if (courseContent && typeof courseContent === 'string') {
       try {
         parsedCourseContent = JSON.parse(courseContent);
@@ -103,17 +119,19 @@ export async function GET(req) {
     }
 
     return NextResponse.json({
-      courses: { 
-        ...course, 
+      courses: {
+        ...course,
         courseContent: parsedCourseContent,
-        verifiedBy: professor ? {
-          email: professor.email,
-          name: professor.name,
-          specializations: professor.specializations,
-          bio: professor.bio
-        } : null
+        verifiedBy: professor
+          ? {
+              email: professor.email,
+              name: professor.name,
+              specializations: professor.specializations,
+              bio: professor.bio,
+            }
+          : null,
       },
-      enrollCourse: row?.enrollCourse
+      enrollCourse: row?.enrollCourse,
     });
   }
 
@@ -122,52 +140,68 @@ export async function GET(req) {
     .select()
     .from(coursesTable)
     .innerJoin(enrollCourseTable, eq(coursesTable.cid, enrollCourseTable.cid))
-    .leftJoin(professorsTable, eq(coursesTable.reviewProfessorEmail, professorsTable.email))
+    .leftJoin(
+      professorsTable,
+      eq(coursesTable.reviewProfessorEmail, professorsTable.email),
+    )
     .where(
       and(
         eq(enrollCourseTable.userEmail, userEmail),
-        eq(coursesTable.reviewStatus, "verified")
-      )
+        eq(coursesTable.reviewStatus, 'verified'),
+      ),
     )
     .orderBy(desc(enrollCourseTable.id));
 
-  const transformedResult = result.map(item => ({
+  const transformedResult = result.map((item) => ({
     courses: {
       ...item.courses,
-      verifiedBy: item.professors ? {
-        email: item.professors.email,
-        name: item.professors.name,
-        specializations: item.professors.specializations,
-        bio: item.professors.bio
-      } : null
+      verifiedBy: item.professors
+        ? {
+            email: item.professors.email,
+            name: item.professors.name,
+            specializations: item.professors.specializations,
+            bio: item.professors.bio,
+          }
+        : null,
     },
-    enrollCourse: item.enrollCourse
+    enrollCourse: item.enrollCourse,
   }));
 
-  const filteredResult = transformedResult.filter(item => !HIDDEN_COURSE_IDS.has(item?.courses?.id));
+  const filteredResult = transformedResult.filter(
+    (item) => !HIDDEN_COURSE_IDS.has(item?.courses?.id),
+  );
 
   return NextResponse.json(filteredResult);
 }
 
-export  async function PUT(req) {
+export async function PUT(req) {
   // Update chapter completion progress for the enrollment.
-  const {completedChapter,courseId}=await req.json();
+  const { completedChapter, courseId } = await req.json();
   const userEmail = await getUserEmailFromRequestAsync(req);
 
   if (!userEmail) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   if (!courseId) {
-    return NextResponse.json({ error: "courseId is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: 'courseId is required' },
+      { status: 400 },
+    );
   }
 
-  const result=await db.update(enrollCourseTable).set({
-    completedChapters:completedChapter
-  }).where(and(eq(enrollCourseTable.cid,courseId),
-  eq(enrollCourseTable.userEmail,userEmail)))
-   .returning(enrollCourseTable)
+  const result = await db
+    .update(enrollCourseTable)
+    .set({
+      completedChapters: completedChapter,
+    })
+    .where(
+      and(
+        eq(enrollCourseTable.cid, courseId),
+        eq(enrollCourseTable.userEmail, userEmail),
+      ),
+    )
+    .returning(enrollCourseTable);
 
-   return NextResponse.json(result);
-
+  return NextResponse.json(result);
 }

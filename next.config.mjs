@@ -11,7 +11,7 @@ const nextConfig = {
     root: __dirname,
   },
   // Allow optimized images from these hosts.
-  images:{
+  images: {
     remotePatterns: [
       {
         protocol: 'https',
@@ -26,8 +26,7 @@ const nextConfig = {
         hostname: '**',
       },
     ],
-  }
-
+  },
 };
 
 export default nextConfig;
