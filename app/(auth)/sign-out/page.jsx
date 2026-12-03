@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { clearStoredUser } from "@/lib/authClient";
+import { UserDetailContext } from "@/context/UserDetailContext";
 
 // Sign out immediately on page load, then redirect home.
 export default function SignOutPage() {
   const router = useRouter();
+  const { setUserDetail } = useContext(UserDetailContext);
 
   useEffect(() => {
     let alive = true;
@@ -21,6 +23,8 @@ export default function SignOutPage() {
         // Clean up local user data and cached headers.
         clearStoredUser();
         delete axios.defaults.headers.common['x-user-email'];
+        // Root layout does not remount on client navigation; drop stale user state.
+        setUserDetail(null);
         if (alive) router.replace('/');
       }
     })();

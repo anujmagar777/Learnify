@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { setStoredUser } from "@/lib/authClient";
+import { UserDetailContext } from "@/context/UserDetailContext";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 // Allowed email providers to keep onboarding predictable.
@@ -59,6 +60,7 @@ function getEmailError(value) {
 // Sign-in page with client-side validation and server auth call.
 export default function SignInPage() {
   const router = useRouter();
+  const { setUserDetail } = useContext(UserDetailContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -98,6 +100,8 @@ export default function SignInPage() {
       if (user?.email) {
         setStoredUser(user);
         axios.defaults.headers.common['x-user-email'] = user.email;
+        // Root layout does not remount on client navigation, so refresh shared state here.
+        setUserDetail(user);
       }
       router.push("/workspace");
     } catch (err) {

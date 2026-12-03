@@ -3,7 +3,6 @@ import { db } from '@/config/db';
 import { eq, and, ilike, sql } from 'drizzle-orm';
 import { GoogleGenAI } from '@google/genai';
 import { NextResponse } from 'next/server';
-import axios from 'axios';
 import { getUserEmailFromRequestAsync } from '@/lib/authServer';
 
 // Turn a title into a URL-friendly slug.
@@ -83,12 +82,12 @@ export async function POST(req) {
       thinkingConfig: { thinkingBudget: -1 },
       imageConfig: { imageSize: '1K' },
     };
-    const model = 'gemini-2.5-flash';
+    const model = 'gemini-3.5-flash-lite';
     const contents = [
       { role: 'user', parts: [{ text: PROMPT + JSON.stringify(formData) }] },
     ];
 
-    const response = await ai.models.generateContent({ model, config, contents });
+    const response = await ai.models.generateContent({ model, contents });
     const rawResp = response?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
     // Safe JSON parsing.
@@ -113,7 +112,7 @@ export async function POST(req) {
           ? JSONResp.course.chapters[0].imagePrompt.trim()
           : `Create a modern course banner illustration for: ${JSONResp.course?.name ?? 'an online course'}`;
 
-    const bannerImageUrl = await GenerateImage(bannerPrompt);
+    const bannerImageUrl = await GenerateImage(bannerPrompt, JSONResp.course?.name || formData.name);
 
     const domainSource =
       formData.courseDomain || JSONResp.course?.name || formData.name || courseId;
@@ -137,37 +136,23 @@ export async function POST(req) {
   }
 }
 
-// Optional helper to generate banner art via a separate AI image API.
-const GenerateImage = async (imagePrompt) => {
-  const BASE_URL = 'https://aigurulab.tech';
+// Build a prompt-to-image URL, then warm it so viewers get the provider's cached copy.
+const GenerateImage = async (imagePrompt, fallbackText = '') => {
+  const promptText = typeof imagePrompt === 'string' && imagePrompt.trim()
+    ? imagePrompt.trim()
+    : fallbackText || 'online course';
+  // Keep the prompt short enough for proxies.
+  const prompt = encodeURIComponent(promptText.slice(0, 900));
+  const seed = Math.floor(Math.random() * 1_000_000);
+  const url = `https://image.pollinations.ai/prompt/${prompt}?width=1024&height=576&nologo=true&seed=${seed}`;
   try {
-    const apiKey = process.env.AI_GURU_LAB_API_KEY || process.env.AI_GURU_LAB_API;
-    if (!apiKey) {
-      return '';
-    }
-    if (!imagePrompt || typeof imagePrompt !== 'string') {
-      return '';
-    }
-
-    const result = await axios.post(
-      BASE_URL + '/api/generate-image',
-      {
-        width: 1024,
-        height: 1024,
-        input: imagePrompt,
-        model: 'sdxl',
-        aspectRatio: '16:9',
-      },
-      {
-        headers: {
-          'x-api-key': apiKey,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-    return result.data.image || '';
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (res.ok) return url;
+    console.error('Banner image generation failed:', res.status);
   } catch (error) {
     console.error('Banner image generation failed:', error?.message ?? error);
-    return '';
   }
+  // Free image generation is rate limited; fall back to a branded placeholder.
+  const label = encodeURIComponent((fallbackText || 'Learnify Course').slice(0, 40));
+  return `https://placehold.co/1024x576/312e81/ffffff.png?text=${label}`;
 };

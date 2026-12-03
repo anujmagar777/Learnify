@@ -77,7 +77,7 @@ const applyFeedbackToCourseLayout = async (courseLayout, feedback) => {
         if (!courseLayout || !feedback) return courseLayout;
         try {
                 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-                const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+            const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
                 const payload = {
                         course: courseLayout,
                         feedback,
@@ -105,11 +105,11 @@ const ensureChapterTopics = async (chapter) => {
         if (topics.length > 0) return chapter;
         try {
             const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-            const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
-            const result = await model.generateContent(TOPICS_PROMPT + JSON.stringify({
-                chapterName: chapter?.chapterName,
-                duration: chapter?.duration,
-            }));
+                const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
+                const result = await model.generateContent(TOPICS_PROMPT + JSON.stringify({
+                    chapterName: chapter?.chapterName,
+                    duration: chapter?.duration,
+                }));
             const response = await result.response;
             const text = response.text();
             const rawJson = text.replace(/```json/i, '').replace(/```/g, '').trim();
@@ -197,7 +197,7 @@ export async function POST(req) {
         try {
             console.log('Generating content for chapter:', chapter?.chapterName);
             const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-            const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+            const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
 
             const result = await model.generateContent(PROMPT + JSON.stringify(chapter));
             const response = await result.response;
