@@ -9,4 +9,3 @@ node_modules
 drizzle
 package-lock.json
 public
-dist
