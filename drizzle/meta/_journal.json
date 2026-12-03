@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1767018236775,
-      "tag": "0000_steady_purifiers",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1767432618008,
-      "tag": "0001_smiling_vulcan",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1768000000000,
-      "tag": "0002_cascade_enrollcourse",
+      "when": 1796308352437,
+      "tag": "0000_cloudy_liz_osborn",
       "breakpoints": true
     }
   ]
