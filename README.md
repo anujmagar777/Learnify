@@ -98,9 +98,31 @@ The generated layout is stored in `courseJson` and follows a consistent structur
 	```
 4. Open [http://localhost:3000](http://localhost:3000)
 
+## Docker
+
+The repository includes a `Dockerfile` that builds the app for production and serves it with `next start`. Environment variables are read at runtime, not baked into the image.
+
+1. Build the image:
+	```bash
+	docker build -t learnify:latest .
+	```
+2. Run the container, passing your environment file:
+	```bash
+	docker run --rm -p 3000:3000 --env-file .env learnify:latest
+	```
+3. Open [http://localhost:3000](http://localhost:3000)
+
+`.dockerignore` keeps `.env`, `node_modules`, and `.next` out of the build context, so secrets stay out of image layers and the app is compiled fresh inside the image. In production (Render), set the same variables in the dashboard instead of using `--env-file`. The container reads `PORT` from the environment and falls back to `3000`.
+
+To force a fully fresh build:
+
+```bash
+docker build --no-cache --pull -t learnify:latest .
+```
+
 ## Environment Variables
 
-Create a `.env.local` file in the project root and set the following values:
+Create a `.env` file in the project root and set the following values:
 
 | Name | Required | Purpose |
 | --- | --- | --- |
