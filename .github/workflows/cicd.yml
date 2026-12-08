@@ -2,7 +2,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, cicd-deployment]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -83,7 +83,7 @@ jobs:
 
   cd:
     name: CD
-    needs: ci
+    needs: [ci, dast]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
