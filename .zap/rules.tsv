@@ -1,4 +1,4 @@
-10038	IGNORE
-10049	IGNORE
-10109	IGNORE
-90004	IGNORE
+10038	IGNORE	needs a nonce-based CSP, tracked separately
+10049	IGNORE	informational cache-header warning
+10109	IGNORE	SPA 404 noise, not actionable
+90004	IGNORE	COEP would break the YouTube iframe
