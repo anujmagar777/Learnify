@@ -46,6 +46,8 @@ Dockerfile.*
 docker-compose*.yml
 docker-compose*.yaml
 .vercel
+# ZAP rules are read by the CI scan, not by the app
+.zap
 
 # ---- docs ----
 README.md
